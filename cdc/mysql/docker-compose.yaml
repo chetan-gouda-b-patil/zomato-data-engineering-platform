@@ -20,3 +20,5 @@ services:
 
 volumes:
   mysql_data:
+    external: true
+    name: ${MYSQL_DATA_VOLUME}

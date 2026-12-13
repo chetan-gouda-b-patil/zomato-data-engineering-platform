@@ -8,6 +8,7 @@ import streamlit as st
 from common import (
     CHAT_MODEL,
     EMBEDDING_DIM,
+    EMBEDDING_MODEL,
     embed,
     get_connection,
     openai_client
@@ -51,6 +52,7 @@ def search(question):
                 USING (REVIEW_ID)
 
             WHERE e.COMMENT_HASH = SHA2(s.COMMENT, 256)
+              AND e.MODEL = %s
 
             QUALIFY ROW_NUMBER() OVER (
                 PARTITION BY s.COMMENT
@@ -61,7 +63,7 @@ def search(question):
 
             LIMIT {TOP_K}
             """,
-            (vector,),
+            (vector, EMBEDDING_MODEL),
         )
 
         return cur.fetch_pandas_all()

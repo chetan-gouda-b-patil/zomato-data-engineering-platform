@@ -27,50 +27,42 @@ DBT_ARGS = (
 )
 
 
-def alert_failure(context):
-
-    ti = context["task_instance"]
-
-    message = (
-        f"{ti.dag_id}/{ti.task_id}: "
-        f"{context['run_id']}"
-    )
-
-    logging.error("Pipeline failure: %s", message)
-
-    topic_arn = os.getenv("ZOMATO_ALERT_TOPIC_ARN")
-
-    if not topic_arn:
-        logging.warning(
-            "AWS alert topic is not configured."
-        )
-        return
-
+def audit_task(context, status):
+    import sys
     try:
+        sys.path.insert(0, "/opt/airflow/ai")
+        from pipeline_audit import record_audit
+        ti = context["task_instance"]
+        record_audit(context["run_id"], ti.task_id, status,
+                     error_count=1 if status == "FAILED" else 0)
+    except Exception:
+        logging.exception("Audit write failed")
 
+
+def audit_success(context):
+    audit_task(context, "SUCCESS")
+
+
+def alert_failure(context):
+    ti = context["task_instance"]
+    message = f"{ti.dag_id}/{ti.task_id}: {context['run_id']}"
+    logging.error("Pipeline failure: %s", message)
+    audit_task(context, "FAILED")
+    topic_arn = os.getenv("ZOMATO_ALERT_TOPIC_ARN")
+    if topic_arn:
+        try:
+            import boto3
+            boto3.client("sns").publish(TopicArn=topic_arn,
+                Subject="Zomato pipeline failure", Message=message)
+        except Exception:
+            logging.exception("SNS notification failed")
+    try:
         import boto3
-
-        boto3.client("sns").publish(
-            TopicArn=topic_arn,
-            Subject="Zomato pipeline failure",
-            Message=message
-        )
-
         boto3.client("cloudwatch").put_metric_data(
             Namespace="ZomatoPipeline",
-            MetricData=[
-                {
-                    "MetricName": "FailedTasks",
-                    "Value": 1
-                }
-            ]
-        )
-
+            MetricData=[{"MetricName": "FailedTasks", "Value": 1}])
     except Exception:
-
-        logging.exception(
-            "Failed to send AWS failure notification."
-        )
+        logging.exception("CloudWatch metric failed")
 
 
 with DAG(
@@ -90,6 +82,7 @@ with DAG(
         "retry_delay": timedelta(minutes=2),
         "execution_timeout": timedelta(hours=1),
         "on_failure_callback": alert_failure,
+        "on_success_callback": audit_success,
     },
 
     template_searchpath=[

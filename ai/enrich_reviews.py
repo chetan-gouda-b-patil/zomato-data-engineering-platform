@@ -87,9 +87,18 @@ def classify(client, comment):
         ],
     )
 
-    return json.loads(
-        response.choices[0].message.content
-    )
+    result = json.loads(response.choices[0].message.content)
+    if result.get("sentiment_label") not in {"positive", "negative", "neutral"}:
+        raise ValueError("Invalid sentiment")
+    score = result.get("sentiment_score")
+    if type(score) not in (int, float) or not -1 <= score <= 1:
+        raise ValueError("Invalid sentiment score")
+    if result.get("topic") not in TOPICS:
+        raise ValueError("Invalid topic")
+    issue = result["key_issue"]
+    if issue is not None and not isinstance(issue, str):
+        raise ValueError("Invalid key issue")
+    return result
 
 
 def main():
@@ -163,7 +172,7 @@ def main():
             except Exception as exc:
 
                 # One bad review must not stop the batch.
-                print(f"Review {review_id} failed: {exc}")
+                print(f"Review {review_id} failed: {type(exc).__name__}")
 
         if not rows:
 
@@ -222,7 +231,10 @@ def main():
             rows
         )
 
+        conn.commit()
         print(f"Saved {len(rows)} of {len(reviews)} reviews.")
+        if len(rows) != len(reviews):
+            raise RuntimeError("Partial enrichment failure; retry remaining reviews")
 
 
 if __name__ == "__main__":

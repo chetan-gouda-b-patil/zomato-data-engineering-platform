@@ -13,6 +13,7 @@ SELECT
     restaurant_id,
     city,
     cuisine,
+    UPPER(TRIM(currency)) AS currency,
     payment_method,
     order_status,
     is_delivered,
@@ -33,10 +34,10 @@ FROM {{ ref('stg_orders') }}
 
     WHERE _loaded_at >= (
 
-        SELECT COALESCE(
+        SELECT DATEADD(day, -1, COALESCE(
             MAX(_loaded_at),
             '1900-01-01'::TIMESTAMP_NTZ
-        )
+        ))
 
         FROM {{ this }}
 

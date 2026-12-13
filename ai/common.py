@@ -1,6 +1,7 @@
 """Shared Snowflake and OpenRouter settings."""
 
 import os
+import math
 from dotenv import load_dotenv
 
 load_dotenv(
@@ -67,7 +68,13 @@ def embed(client, texts, input_type="document"):
         }
     )
 
-    return [
-        item.embedding
-        for item in response.data
-    ]
+    items = sorted(response.data, key=lambda item: item.index)
+    if [item.index for item in items] != list(range(len(texts))):
+        raise ValueError("Embedding response indices do not match inputs")
+    vectors = [item.embedding for item in items]
+    for vector in vectors:
+        if len(vector) != EMBEDDING_DIM or not all(math.isfinite(x) for x in vector):
+            raise ValueError("Invalid embedding dimensions or values")
+        if not any(vector):
+            raise ValueError("Zero embedding vector")
+    return vectors

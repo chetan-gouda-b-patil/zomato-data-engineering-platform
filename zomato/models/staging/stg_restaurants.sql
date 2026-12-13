@@ -1,7 +1,7 @@
 -- Clean restaurant data and retain the latest record.
 
 SELECT
-    id::NUMBER AS restaurant_id,
+    TRY_TO_NUMBER(id) AS restaurant_id,
     name AS restaurant_name,
 
     TRIM(
@@ -12,15 +12,15 @@ SELECT
     ) AS city,
 
     TRY_TO_DECIMAL(
-        NULLIF(rating, '--'), 3, 1
+        NULLIF(TRIM(rating), '--'), 3, 1
     ) AS rating,
 
     TRY_TO_NUMBER(
-        REGEXP_SUBSTR(rating_count, '[0-9]+')
+        REGEXP_SUBSTR(REPLACE(rating_count, ',', ''), '[0-9]+')
     ) AS rating_count,
 
     TRY_TO_NUMBER(
-        REGEXP_SUBSTR(cost, '[0-9]+')
+        REGEXP_SUBSTR(REPLACE(cost, ',', ''), '[0-9]+')
     ) AS cost_for_two,
 
     cuisine,

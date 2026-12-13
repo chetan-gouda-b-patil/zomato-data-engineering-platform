@@ -40,7 +40,9 @@ x-airflow-common: &airflow-common
     OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
     OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
     OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-perplexity/pplx-embed-v2-context-0.6b}
-    OPENROUTER_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-}
+    OPENROUTER_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-openai/gpt-4o-mini}
+    SAMPLE_N: ${SAMPLE_N:-50}
+    EMBED_LIMIT: ${EMBED_LIMIT:-5000}
 
     # Snowflake Airflow connection
 
@@ -61,7 +63,7 @@ x-airflow-common: &airflow-common
 
     - ../keys:/opt/airflow/keys:ro
 
-    - "C:/Users/DELL/.aws:/opt/airflow/aws:ro"
+    - "${AWS_CONFIG_DIR:-C:/Users/DELL/.aws}:/opt/airflow/aws:ro"
 
   depends_on:
 

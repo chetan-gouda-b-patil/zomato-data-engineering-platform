@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: fct_order_items
+    description: Incremental order item fact table.
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('fct_orders')
+                  field: order_id
+      - name: quantity
+        tests: [not_null]
+      - name: currency
+        tests: [not_null]

@@ -144,7 +144,7 @@ if question:
                 "STATEMENT_TIMEOUT_IN_SECONDS = 60"
             )
 
-            cur.execute(sql)
+            cur.execute(f"SELECT * FROM ({sql}) AS bounded_result LIMIT {MAX_ROWS}")
 
             df = pd.DataFrame(
                 cur.fetchmany(MAX_ROWS),
@@ -155,7 +155,7 @@ if question:
 
     except Exception as exc:
 
-        st.error(f"Query failed: {exc}")
+        st.error(f"Query failed ({type(exc).__name__}).")
 
         st.stop()
 

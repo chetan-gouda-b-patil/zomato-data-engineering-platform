@@ -22,7 +22,12 @@ BLOCKED = (
     "put",
     "remove",
     "undrop",
-    "use"
+    "use",
+    "get",
+    "list",
+    "describe",
+    "show",
+    "explain"
 )
 
 

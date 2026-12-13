@@ -6,11 +6,11 @@ SELECT
 
     f_id,
 
-    price::DECIMAL(10, 2) AS price,
+    price::DECIMAL(18, 2) AS price,
 
     quantity::NUMBER AS quantity,
 
-    line_amount::DECIMAL(10, 2) AS line_amount,
+    line_amount::DECIMAL(18, 2) AS line_amount,
 
     _loaded_at
 

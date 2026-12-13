@@ -3,6 +3,7 @@
 import os
 import json
 import hashlib
+import tempfile
 
 from pathlib import Path
 
@@ -41,6 +42,9 @@ def main():
                 os.environ["MYSQL_BINLOG_POS"]
             ),
         }
+
+    if not isinstance(saved.get("log_file"), str) or not saved["log_file"] or type(saved.get("log_pos")) is not int or saved["log_pos"] < 4:
+        raise ValueError("Invalid CDC checkpoint; investigate before restarting")
 
     session = boto3.Session(
         profile_name=os.environ["AWS_PROFILE"],
@@ -139,13 +143,12 @@ def main():
                 "log_pos": stream.log_pos,
             }
 
+            # Flush checkpoint to disk only after successful S3 upload.
             tmp = STATE.with_suffix(".tmp")
-
-            tmp.write_text(
-                json.dumps(checkpoint),
-                encoding="utf-8"
-            )
-
+            with tmp.open("w", encoding="utf-8") as handle:
+                json.dump(checkpoint, handle)
+                handle.flush()
+                os.fsync(handle.fileno())
             tmp.replace(STATE)
 
             print(

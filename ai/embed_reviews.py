@@ -19,6 +19,8 @@ BATCH = 500
 def main():
 
     limit = int(os.getenv("EMBED_LIMIT", "5000"))
+    if limit < 0:
+        raise ValueError("EMBED_LIMIT must be nonnegative")
     client = openai_client()
     done = 0
 
@@ -73,50 +75,28 @@ def main():
                 input_type="document"
             )
 
-            for (review_id, _, digest), vector in zip(rows, vectors):
-
-                cur.execute(f"""
-                    MERGE INTO ZOMATO.AI.REVIEW_EMBEDDINGS t
-
-                    USING (
-                        SELECT
-                            %s AS REVIEW_ID,
-                            %s AS COMMENT_HASH,
-                            %s AS MODEL,
-
-                            PARSE_JSON(%s)::ARRAY::VECTOR(
-                                FLOAT, {EMBEDDING_DIM}
-                            ) AS EMBEDDING
-                    ) s
-
-                    ON t.REVIEW_ID = s.REVIEW_ID
-
-                    WHEN MATCHED THEN UPDATE SET
-
-                        t.COMMENT_HASH = s.COMMENT_HASH,
-                        t.MODEL = s.MODEL,
-                        t.EMBEDDING = s.EMBEDDING
-
-                    WHEN NOT MATCHED THEN INSERT (
-                        REVIEW_ID,
-                        COMMENT_HASH,
-                        MODEL,
-                        EMBEDDING
-                    )
-
-                    VALUES (
-                        s.REVIEW_ID,
-                        s.COMMENT_HASH,
-                        s.MODEL,
-                        s.EMBEDDING
-                    )
-
-                """, (
-                    review_id,
-                    digest,
-                    EMBEDDING_MODEL,
-                    json.dumps(vector)
-                ))
+            # One MERGE per batch, with bound JSON values.
+            payload = json.dumps([
+                {"id": rid, "digest": digest, "vector": vector}
+                for (rid, _, digest), vector in zip(rows, vectors, strict=True)
+            ], allow_nan=False)
+            cur.execute(f"""
+                MERGE INTO ZOMATO.AI.REVIEW_EMBEDDINGS t
+                USING (
+                    SELECT value:id::NUMBER AS REVIEW_ID,
+                           value:digest::STRING AS COMMENT_HASH,
+                           %s AS MODEL,
+                           value:vector::ARRAY::VECTOR(FLOAT, {EMBEDDING_DIM}) AS EMBEDDING
+                    FROM TABLE(FLATTEN(INPUT => PARSE_JSON(%s)))
+                ) s ON t.REVIEW_ID = s.REVIEW_ID
+                WHEN MATCHED THEN UPDATE SET
+                    t.COMMENT_HASH = s.COMMENT_HASH,
+                    t.MODEL = s.MODEL,
+                    t.EMBEDDING = s.EMBEDDING
+                WHEN NOT MATCHED THEN INSERT (REVIEW_ID, COMMENT_HASH, MODEL, EMBEDDING)
+                    VALUES (s.REVIEW_ID, s.COMMENT_HASH, s.MODEL, s.EMBEDDING)
+            """, (EMBEDDING_MODEL, payload))
+            conn.commit()
 
             done += len(rows)
 

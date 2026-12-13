@@ -7,3 +7,4 @@ pandas
 dbt-snowflake==1.8.*
 mysql-replication
 pymysql
+cryptography
