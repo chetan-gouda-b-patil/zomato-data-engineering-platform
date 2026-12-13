@@ -18,3 +18,23 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+# Private AI evaluation datasets
+evaluation.csv
+predictions.csv
+
+# CDC credentials
+cdc/mysql/.env
+
+# Local logs
+*.log
+
+# AWS credentials
+.aws/
+
+# CDC credentials
+cdc/.env
+cdc/mysql/.env
+
+# CDC checkpoint files
+.cdc_checkpoint.json
+.cdc_checkpoint.tmp

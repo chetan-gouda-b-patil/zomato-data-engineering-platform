@@ -20,6 +20,13 @@ x-airflow-common: &airflow-common
 
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://apiserver:8080/execution/'
 
+    ZOMATO_ALERT_TOPIC_ARN: ${ZOMATO_ALERT_TOPIC_ARN}
+    AWS_REGION: ${AWS_REGION}
+    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+    AWS_PROFILE: ${AWS_PROFILE:-default}
+    AWS_SHARED_CREDENTIALS_FILE: /opt/airflow/aws/credentials
+    AWS_CONFIG_FILE: /opt/airflow/aws/config
+
     # Snowflake configuration
 
     SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
@@ -53,6 +60,8 @@ x-airflow-common: &airflow-common
     - ../snowflake:/opt/airflow/snowflake:ro
 
     - ../keys:/opt/airflow/keys:ro
+
+    - "C:/Users/DELL/.aws:/opt/airflow/aws:ro"
 
   depends_on:
 

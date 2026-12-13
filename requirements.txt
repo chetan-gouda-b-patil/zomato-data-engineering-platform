@@ -5,3 +5,5 @@ streamlit
 boto3
 pandas
 dbt-snowflake==1.8.*
+mysql-replication
+pymysql
