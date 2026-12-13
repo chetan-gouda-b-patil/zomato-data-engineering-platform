@@ -1,40 +1,57 @@
-.DS_Store
+# Environment files and credentials
 .env
 *.env
 !example.env
 keys/
 *.p8
 *.pem
+.aws/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Source data and generated datasets
 data_upload/
 *.csv
+*.parquet
 *.zip
-logs/
+
+# Airflow runtime files
 airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+
+# dbt generated files
 zomato/target/
 zomato/dbt_packages/
 zomato/logs/
 zomato/.user.yml
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-# Private AI evaluation datasets
-evaluation.csv
-predictions.csv
 
-# CDC credentials
-cdc/mysql/.env
-
-# Local logs
-*.log
-
-# AWS credentials
-.aws/
-
-# CDC credentials
-cdc/.env
-cdc/mysql/.env
-
-# CDC checkpoint files
+# CDC runtime state
 .cdc_checkpoint.json
 .cdc_checkpoint.tmp
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
