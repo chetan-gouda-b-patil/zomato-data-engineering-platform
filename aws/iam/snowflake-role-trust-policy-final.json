@@ -4,12 +4,12 @@
         {
             "Effect": "Allow",
             "Principal": {
-                "AWS": "arn:aws:iam::517820486705:user/ji5m2000-s"
+                "AWS": "YOUR_STORAGE_AWS_IAM_USER_ARN"
             },
             "Action": "sts:AssumeRole",
             "Condition": {
                 "StringEquals": {
-                    "sts:ExternalId": "ON73507_SFCRole=6_Jz7E9FB9qiI0wWLUEtt/zyNXcaM="
+                    "sts:ExternalId": "YOUR_STORAGE_AWS_EXTERNAL_ID"
                 }
             }
         }
