@@ -1,0 +1,7 @@
+snowflake-connector-python[pandas]
+openai
+python-dotenv
+streamlit
+boto3
+pandas
+dbt-snowflake==1.8.*

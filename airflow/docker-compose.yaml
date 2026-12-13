@@ -1,0 +1,170 @@
+# Local Airflow 3.x using LocalExecutor.
+
+x-airflow-common: &airflow-common
+
+  build: .
+
+  environment: &airflow-env
+
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+
+    AIRFLOW__CORE__FERNET_KEY: ''
+
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
+
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://apiserver:8080/execution/'
+
+    # Snowflake configuration
+
+    SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+
+    SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+
+    SNOWFLAKE_PRIVATE_KEY_PATH: /opt/airflow/keys/rsa_key.p8
+
+    # Openrouter configuration
+
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+    OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-perplexity/pplx-embed-v2-context-0.6b}
+    OPENROUTER_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-}
+
+    # Snowflake Airflow connection
+
+    AIRFLOW_CONN_SNOWFLAKE_DEFAULT: >-
+      {"conn_type":"snowflake","login":"${SNOWFLAKE_USER}","schema":"RAW","extra":{"account":"${SNOWFLAKE_ACCOUNT}","warehouse":"ZOMATO_WH","database":"ZOMATO","role":"DBT_ROLE","private_key_file":"/opt/airflow/keys/rsa_key.p8"}}
+
+  volumes:
+
+    - ./dags:/opt/airflow/dags
+
+    - ./logs:/opt/airflow/logs
+
+    - ../zomato:/opt/airflow/dbt/zomato
+
+    - ../ai:/opt/airflow/ai
+
+    - ../snowflake:/opt/airflow/snowflake:ro
+
+    - ../keys:/opt/airflow/keys:ro
+
+  depends_on:
+
+    postgres:
+      condition: service_healthy
+
+
+services:
+
+  postgres:
+
+    image: postgres:15
+
+    environment:
+
+      POSTGRES_USER: airflow
+
+      POSTGRES_PASSWORD: airflow
+
+      POSTGRES_DB: airflow
+
+    volumes:
+
+      - pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+
+      interval: 5s
+
+      retries: 5
+
+
+  airflow-init:
+
+    <<: *airflow-common
+
+    entrypoint: /bin/bash
+
+    command:
+
+      - -c
+
+      - >
+        airflow db migrate &&
+        airflow users create
+        --username admin
+        --password "$$AIRFLOW_ADMIN_PASSWORD"
+        --firstname a
+        --lastname b
+        --role Admin
+        --email admin@example.com
+
+    environment:
+
+      <<: *airflow-env
+
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+
+    depends_on:
+
+      postgres:
+        condition: service_healthy
+
+
+  apiserver:
+
+    <<: *airflow-common
+
+    command: api-server
+
+    ports:
+
+      - "127.0.0.1:8080:8080"
+
+    restart: always
+
+    depends_on:
+
+      airflow-init:
+        condition: service_completed_successfully
+
+
+  scheduler:
+
+    <<: *airflow-common
+
+    command: scheduler
+
+    restart: always
+
+    depends_on:
+
+      airflow-init:
+        condition: service_completed_successfully
+
+
+  dag-processor:
+
+    <<: *airflow-common
+
+    command: dag-processor
+
+    restart: always
+
+    depends_on:
+
+      airflow-init:
+        condition: service_completed_successfully
+
+
+volumes:
+
+  pgdata:
