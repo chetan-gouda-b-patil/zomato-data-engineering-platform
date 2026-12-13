@@ -121,29 +121,6 @@
 
 Verify actual model identifiers and dimensions before recording results. Repeated review text and class imbalance limit the evaluation's representativeness.
 
-## Evidence Directory
-
-Store sanitized evidence under `docs/screenshots/`. Suggested files:
-
-- 01_s3_raw_data.png
-- 02_snowflake_raw_counts.png
-- 03_snowflake_schemas.png
-- 04_dbt_build.png
-- 05_dbt_tests.png
-- 06_airflow_dag.png
-- 07_airflow_success.png
-- 08_review_enrichment.png
-- 09_vector_embeddings.png
-- 10_rag_chatbot.png
-- 11_text_to_sql.png
-- 12_cloudwatch_alarm.png
-- 13_sns_notification.png
-- 14_cdc_s3_events.png
-- 15_ai_evaluation.png
-- 16_github_actions.png
-
-Add evidence paths only after capturing actual results. Remove credentials, emails and personal data before publishing.
-
 ## Known Issues and Limitations
 
 - Earlier MySQL authentication error 1045 is treated as resolved based on subsequent supplied execution outputs.
