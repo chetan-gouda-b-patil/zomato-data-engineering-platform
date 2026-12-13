@@ -31,7 +31,7 @@ flowchart LR
 
 ## Setup and validation
 
-See [setup instructions](docs/setup.md) and [release checklist](docs/release_checklist.md). Historical results are recorded in [validation](docs/validation.md); they are not evidence that subsequent code changes have passed.
+See [setup instructions](docs/setup.md) and [release checklist](docs/release_checklist.md). Historical results are recorded in [validation](docs/validation.md);
 
 ## Scope and limitations
 
