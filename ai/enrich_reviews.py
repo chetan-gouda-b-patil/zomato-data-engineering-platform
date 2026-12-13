@@ -88,6 +88,8 @@ def classify(client, comment):
     )
 
     result = json.loads(response.choices[0].message.content)
+    if not isinstance(result, dict) or set(result) != {"sentiment_label", "sentiment_score", "topic", "key_issue"}:
+        raise ValueError("Invalid response fields")
     if result.get("sentiment_label") not in {"positive", "negative", "neutral"}:
         raise ValueError("Invalid sentiment")
     score = result.get("sentiment_score")
@@ -96,7 +98,7 @@ def classify(client, comment):
     if result.get("topic") not in TOPICS:
         raise ValueError("Invalid topic")
     issue = result["key_issue"]
-    if issue is not None and not isinstance(issue, str):
+    if issue is not None and (not isinstance(issue, str) or len(issue.split()) > 6 or len(issue) > 120):
         raise ValueError("Invalid key issue")
     return result
 

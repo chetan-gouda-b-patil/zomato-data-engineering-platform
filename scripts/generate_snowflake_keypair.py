@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -35,7 +36,9 @@ def main():
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
-    PRIVATE_KEY_PATH.write_bytes(private_key_bytes)
+    fd = os.open(PRIVATE_KEY_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(private_key_bytes)
     PUBLIC_KEY_PATH.write_bytes(public_key_bytes)
 
     print("[SUCCESS] RSA key pair generated")

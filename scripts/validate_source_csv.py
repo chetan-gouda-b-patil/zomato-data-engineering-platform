@@ -1,10 +1,14 @@
 
+import os
+import sqlite3
+import json
+import tempfile
 import csv
 import re
 from pathlib import Path
 
 
-SOURCE = Path.home() / "Downloads"
+SOURCE = Path(os.getenv("ZOMATO_SOURCE_DIR", str(Path.home() / "Downloads")))
 OUT = Path(__file__).resolve().parents[1] / "data_upload"
 
 SCHEMAS = {
@@ -108,7 +112,9 @@ def main():
         tmp = target.with_suffix(".tmp")
 
         count = 0
-        seen = set()
+        key_db = tempfile.TemporaryDirectory()
+        seen = sqlite3.connect(str(Path(key_db.name) / "keys.sqlite"))
+        seen.execute("CREATE TABLE keys (pk TEXT PRIMARY KEY) WITHOUT ROWID")
 
         try:
             with paths[0].open(
@@ -176,13 +182,12 @@ def main():
                                 f"at row {reader.line_num}"
                             )
 
-                        if pk in seen:
+                        if seen.execute("INSERT OR IGNORE INTO keys VALUES (?)", (json.dumps(pk),)).rowcount == 0:
                             raise ValueError(
                                 f"{table}: duplicate primary key "
                                 f"{pk} at row {reader.line_num}"
                             )
 
-                        seen.add(pk)
 
                         values = [
                             row[mapping[column]].strip()
@@ -204,6 +209,10 @@ def main():
         except Exception:
             tmp.unlink(missing_ok=True)
             raise
+
+        finally:
+            seen.close()
+            key_db.cleanup()
 
         total_records += count
 

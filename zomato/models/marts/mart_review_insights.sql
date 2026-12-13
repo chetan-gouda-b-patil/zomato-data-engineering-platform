@@ -25,5 +25,6 @@ INNER JOIN {{ ref('stg_reviews') }} rr
     USING (review_id)
 
 WHERE e.comment_hash = SHA2(rr.comment, 256)
+  AND e.model = '{{ env_var("OPENROUTER_CHAT_MODEL", "openai/gpt-4o-mini") | replace("'", "''") }}' 
 
 GROUP BY 1, 2, 3

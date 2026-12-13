@@ -63,14 +63,15 @@ def calculate_checksum(path):
     return checksum.hexdigest()
 
 
-def object_exists(key, expected_size):
+def object_exists(key, expected_size, checksum):
     try:
         response = s3.head_object(
             Bucket=BUCKET,
             Key=key,
         )
 
-        return response["ContentLength"] == expected_size
+        return (response["ContentLength"] == expected_size
+                and response.get("Metadata", {}).get("sha256") == checksum)
 
     except ClientError as error:
         code = error.response["Error"]["Code"]
@@ -112,7 +113,7 @@ def main():
                 file_size / (1024 * 1024),
             )
 
-            if object_exists(key, file_size):
+            if object_exists(key, file_size, checksum):
                 logger.info(
                     "SKIPPED | %s | Already uploaded",
                     dataset,
@@ -135,9 +136,9 @@ def main():
                 Config=transfer_config,
             )
 
-            if not object_exists(key, file_size):
+            if not object_exists(key, file_size, checksum):
                 raise RuntimeError(
-                    "Uploaded object size verification failed"
+                    "Uploaded object size or checksum metadata verification failed"
                 )
 
             uploaded += 1

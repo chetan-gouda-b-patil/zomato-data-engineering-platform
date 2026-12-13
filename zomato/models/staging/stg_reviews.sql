@@ -4,9 +4,9 @@ SELECT
 
     r.user_id::NUMBER AS customer_id,
 
-    r.restaurant_id::STRING AS restaurant_id,
+    r.restaurant_id::NUMBER AS restaurant_id,
 
-    r.rating::NUMBER AS rating,
+    r.rating::NUMBER(3, 1) AS rating,
 
     r.comment::STRING AS comment,
 

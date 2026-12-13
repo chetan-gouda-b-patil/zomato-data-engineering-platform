@@ -13,11 +13,13 @@ from common import (
     openai_client
 )
 
-BATCH = 500
+BATCH = int(os.getenv("EMBED_BATCH_SIZE", "100"))
 
 
 def main():
 
+    if not 1 <= BATCH <= 500:
+        raise ValueError("EMBED_BATCH_SIZE must be between 1 and 500")
     limit = int(os.getenv("EMBED_LIMIT", "5000"))
     if limit < 0:
         raise ValueError("EMBED_LIMIT must be nonnegative")

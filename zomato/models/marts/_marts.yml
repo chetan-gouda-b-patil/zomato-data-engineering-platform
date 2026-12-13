@@ -17,7 +17,4 @@ models:
         tests:
           - accepted_values:
               arguments:
-                  values:
-                    - 'Delivered'
-                    - 'Cancelled'
-                - 'Refunded'
+                values: [Delivered, Cancelled, Refunded]

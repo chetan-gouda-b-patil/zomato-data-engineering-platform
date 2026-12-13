@@ -3,7 +3,6 @@
 import os
 import json
 import hashlib
-import tempfile
 
 from pathlib import Path
 
@@ -35,7 +34,7 @@ def main():
         else {}
     )
 
-    if not saved:
+    if not STATE.exists():
         saved = {
             "log_file": os.environ["MYSQL_BINLOG_FILE"],
             "log_pos": int(
@@ -43,7 +42,7 @@ def main():
             ),
         }
 
-    if not isinstance(saved.get("log_file"), str) or not saved["log_file"] or type(saved.get("log_pos")) is not int or saved["log_pos"] < 4:
+    if not isinstance(saved, dict) or not isinstance(saved.get("log_file"), str) or not saved["log_file"] or type(saved.get("log_pos")) is not int or saved["log_pos"] < 4:
         raise ValueError("Invalid CDC checkpoint; investigate before restarting")
 
     session = boto3.Session(

@@ -14,7 +14,7 @@ x-airflow-common: &airflow-common
 
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
 
-    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?Set AIRFLOW_FERNET_KEY in airflow/.env}
 
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
 
@@ -63,7 +63,7 @@ x-airflow-common: &airflow-common
 
     - ../keys:/opt/airflow/keys:ro
 
-    - "${AWS_CONFIG_DIR:-C:/Users/DELL/.aws}:/opt/airflow/aws:ro"
+    - "${AWS_CONFIG_DIR:?Set AWS_CONFIG_DIR in airflow/.env}:/opt/airflow/aws:ro"
 
   depends_on:
 
@@ -110,13 +110,14 @@ services:
 
       - >
         airflow db migrate &&
+        if airflow users list --output json | python -c 'import json,sys; sys.exit(0 if any(u.get("username") == "admin" for u in json.load(sys.stdin)) else 1)'; then true; else
         airflow users create
         --username admin
         --password "$$AIRFLOW_ADMIN_PASSWORD"
         --firstname a
         --lastname b
         --role Admin
-        --email admin@example.com
+        --email admin@example.com; fi
 
     environment:
 

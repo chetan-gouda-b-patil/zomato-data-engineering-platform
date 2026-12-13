@@ -120,10 +120,11 @@ question = st.text_input("Your question")
 
 if question:
 
-    sql = generate_sql(
-        question,
-        load_schema()
-    )
+    try:
+        sql = generate_sql(question, load_schema())
+    except Exception:
+        st.error("Unable to generate a query. Please try again.")
+        st.stop()
 
     st.code(sql, language="sql")
 

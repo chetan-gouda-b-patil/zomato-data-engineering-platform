@@ -35,6 +35,7 @@ def search(question):
         cur.execute(
             f"""
             SELECT
+                s.REVIEW_ID,
                 s.CITY,
                 s.RATING,
                 s.COMMENT,
@@ -77,7 +78,11 @@ question = st.text_input(
 
 if question:
 
-    top = search(question)
+    try:
+        top = search(question)
+    except Exception:
+        st.error("Review retrieval failed. Please try again.")
+        st.stop()
 
     if top.empty:
 
@@ -88,11 +93,12 @@ if question:
         st.stop()
 
     context = "\n".join(
-        f"({r.CITY}, {r.RATING} stars) {r.COMMENT}"
+        f"(Review {r.REVIEW_ID}, {r.CITY}, {r.RATING} stars) {r.COMMENT}"
         for r in top.itertuples()
     )
 
-    response = openai_client().chat.completions.create(
+    try:
+        response = openai_client().chat.completions.create(
 
         model=CHAT_MODEL,
         max_tokens=500,
@@ -116,6 +122,10 @@ if question:
             },
         ],
     )
+
+    except Exception:
+        st.error("Answer generation failed. Please try again.")
+        st.stop()
 
     st.write(response.choices[0].message.content)
 

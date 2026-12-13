@@ -6,3 +6,5 @@ SELECT
 FROM {{ source('raw', 'food') }}
 
 WHERE f_id IS NOT NULL
+
+QUALIFY ROW_NUMBER() OVER (PARTITION BY f_id ORDER BY item, veg_or_non_veg) = 1

@@ -31,3 +31,9 @@ dbt build --exclude tag:ai --profiles-dir .
 ```
 
 Run AI enrichment and embedding from the root with `python ai/enrich_reviews.py` and `python ai/embed_reviews.py`, then build AI-tagged dbt models. Launch apps with `streamlit run ai/rag_chat.py` or `streamlit run ai/text_to_sql.py`. Start `python scripts/cdc_capture.py` only after verifying the checkpoint and source binlog. These operations may incur cloud costs.
+
+## Final release configuration
+
+Set `ZOMATO_SOURCE_DIR` to the directory containing the source CSV files. Set `AIRFLOW_FERNET_KEY` in the private Airflow environment using `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Preserve any existing nonempty Fernet key; migrate existing encrypted values deliberately. Set `AWS_CONFIG_DIR` to the actual AWS directory.
+
+Before public deployment, provision separate read-only application identities and restrict grants to approved non-PII views. Existing shared service credentials are suitable only for a trusted local demonstration. Do not expose either Streamlit app publicly until this is done. Replace SQL provisioning placeholders privately. Existing raw precision and historical AI model consistency require live validation. Generate a dependency lock in a clean validated environment; do not assume a local pip freeze is portable.
